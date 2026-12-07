@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "warden": {
+      "type": "http",
+      "url": "${WARDEN_ADDR}/v1/sys/mcp",
+      "headers": {
+        "Authorization": "Bearer ${JWT}"
+      }
+    }
+  }
+}

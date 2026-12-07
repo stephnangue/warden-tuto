@@ -12,25 +12,34 @@ cd warden-tuto/<tutorial-folder>
 # follow that folder's README.md
 ```
 
-Each folder ships a `README.md` walkthrough and everything it needs — a `docker-compose.yml`, or
-for `access-delegation-agent-substrate` a local kind cluster — and stands entirely on its own. Pick
-whichever tutorial you want and run it in isolation.
+Each folder ships a `README.md` walkthrough and everything it needs — Terraform files, a
+`docker-compose.yml`, or for `access-delegation-agent-substrate` a local kind cluster — and stands
+entirely on its own. Pick whichever tutorial you want and run it in isolation.
 
 ## Prerequisites
 
 Shared across the tutorials (each README repeats what it actually needs):
 
-- **Docker** and **Docker Compose**
-- **[Claude Code](https://docs.claude.com/en/docs/claude-code)** — the MCP client used to drive the
-  demos
-- The **Warden CLI** on your `PATH`, **v0.20.0 or newer** — each tutorial's walkthrough installs
-  the latest release:
+- **[Claude Code](https://docs.claude.com/en/docs/claude-code)** — the agent used to drive the demos
+- **Terraform** or **OpenTofu**, 1.11 or later, and an account to test with — for the tutorials by
+  platform
+- **Docker** and **Docker Compose** — for the tutorials by concept
+- The **Warden CLI** on your `PATH` — each tutorial says which version it needs, and its walkthrough
+  installs the latest release:
   ```bash
   curl -sL https://wardengateway.com/install.sh | bash
   ```
 - Any per-tutorial credential the walkthrough calls out (e.g. a GitHub PAT)
 
-## Tutorials
+## Tutorials by platform
+
+Terraform sets up both sides: the platform and Warden.
+
+| Tutorial | What you'll learn |
+|----------|-------------------|
+| [aws/keyless-api](./aws/keyless-api/) | Let Claude read a report in Amazon S3 with no AWS key, on the agent or in Warden. Claude discovers its role through Warden's MCP server, AWS trusts Warden's signature for one registered agent, and you see which requests Warden refuses and which ones AWS does. |
+
+## Tutorials by concept
 
 | Tutorial | What you'll learn |
 |----------|-------------------|
