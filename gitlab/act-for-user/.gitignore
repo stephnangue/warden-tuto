@@ -1,0 +1,19 @@
+# What docker compose creates: the CA, and root's GitLab tokens
+ca/
+secrets/
+
+# The session of the person signed in (sign-in.py)
+.session.json
+
+# The agent's signing key
+agent.key
+agent.pub.pem
+
+audit.log
+
+# Terraform
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfplan
