@@ -4,6 +4,7 @@ agent.pub.pem
 
 # Terraform
 .terraform/
+.terraform.lock.hcl
 *.tfstate
 *.tfstate.*
 *.tfplan
