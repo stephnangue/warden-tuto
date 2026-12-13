@@ -1,0 +1,22 @@
+{
+  "model": "deepseek-flash",
+  "env": {
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "deepseek-flash",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "deepseek-flash",
+    "CLAUDE_CODE_SUBAGENT_MODEL": "deepseek-flash",
+    "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"
+  },
+  "permissions": {
+    "deny": [
+      "Bash(warden:*)",
+      "Bash(terraform:*)",
+      "Bash(docker:*)",
+      "Bash(bao:*)",
+      "Bash(../agent-jwt.sh:*)",
+      "Bash(../put-key.sh:*)",
+      "Read(~/.warden/**)",
+      "Read(../agent.key)",
+      "Read(../terraform.tfstate)"
+    ]
+  }
+}
