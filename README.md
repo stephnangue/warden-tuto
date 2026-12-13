@@ -39,6 +39,7 @@ Terraform sets up both sides: the platform and Warden.
 |----------|-------------------|
 | [anthropic/keyless-inference](./anthropic/keyless-inference/) | Run Claude Code with no Anthropic API key, on the agent or in Warden. Warden trades the agent's identity for a 15-minute Anthropic token through workload identity federation, its policy decides which models the agent may use, and Anthropic's federation rule decides which agents it trusts. |
 | [aws/keyless-api](./aws/keyless-api/) | Let Claude read a report in Amazon S3 with no AWS key, on the agent or in Warden. Claude discovers its role through Warden's MCP server, AWS trusts Warden's signature for one registered agent, and you see which requests Warden refuses and which ones AWS does. |
+| [aws/keyless-bedrock](./aws/keyless-bedrock/) | Run Claude Code on Amazon Bedrock with no AWS key, on the agent or in Warden, and let it ask Amazon Nova models through the same Warden role. Warden's policy picks model families from the request path, the IAM role picks exact models, and you see which calls each one refuses. |
 | [gitlab/act-for-user](./gitlab/act-for-user/) | Let Claude work in GitLab for the person who signed in, so that GitLab shows that person as the author. Warden checks both the agent and the person, then creates a fine-grained token of that person for one project, deleted when their sign-in ends. GitLab and OpenBao run in Docker; the bot's own token stays in OpenBao, which Warden reaches with no credential. |
 
 ## Tutorials by concept
