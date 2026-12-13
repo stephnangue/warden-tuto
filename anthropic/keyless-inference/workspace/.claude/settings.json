@@ -1,0 +1,18 @@
+{
+  "model": "sonnet",
+  "env": {
+    "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"
+  },
+  "permissions": {
+    "deny": [
+      "Bash(warden:*)",
+      "Bash(terraform:*)",
+      "Bash(ant:*)",
+      "Bash(../agent-jwt.sh:*)",
+      "Read(~/.warden/**)",
+      "Read(~/.config/anthropic/**)",
+      "Read(../agent.key)",
+      "Read(../terraform.tfstate)"
+    ]
+  }
+}
