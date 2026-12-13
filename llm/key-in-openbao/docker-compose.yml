@@ -1,0 +1,26 @@
+name: llm-key-in-openbao
+
+# OpenBao for the tutorial, in dev mode: in memory, unsealed, and with the root
+# token "root". It holds the DeepSeek keys, which put-key.sh writes under
+# secret/llm/deepseek/. Warden runs on your machine, and so does Terraform: both
+# reach OpenBao at http://127.0.0.1:8200.
+#
+#   docker compose up -d --wait
+#
+# Demo posture: none of it is how you would run OpenBao in production.
+# `docker compose down -v` deletes everything it holds.
+
+services:
+  openbao:
+    image: openbao/openbao:${OPENBAO_VERSION:-2.7.3}
+    command: server -dev -dev-root-token-id=root -dev-listen-address=0.0.0.0:8200
+    ports:
+      - '127.0.0.1:8200:8200'
+    # OpenBao fetches Warden's public keys through the host.
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    healthcheck:
+      test: ['CMD', 'bao', 'status', '-address=http://127.0.0.1:8200']
+      interval: 3s
+      timeout: 2s
+      retries: 30

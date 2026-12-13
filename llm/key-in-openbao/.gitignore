@@ -1,0 +1,12 @@
+# The signing key agent-jwt.sh creates
+agent.key
+agent.pub.pem
+
+# Terraform
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfplan
+
+audit.log
