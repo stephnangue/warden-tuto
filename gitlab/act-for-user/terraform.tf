@@ -27,10 +27,10 @@ provider "gitlab" {
   cacert_file = var.gitlab_ca_file
 }
 
-# The dev-mode Vault of docker-compose.yml.
+# The dev-mode OpenBao of docker-compose.yml, which speaks Vault's API.
 provider "vault" {
-  address = var.vault_address
-  token   = var.vault_token
+  address = var.openbao_address
+  token   = var.openbao_token
 }
 
 # The session `warden login` saved.
@@ -67,18 +67,18 @@ variable "gitlab_admin_token" {
   ephemeral = true
 }
 
-variable "vault_address" {
+variable "openbao_address" {
   type    = string
   default = "http://127.0.0.1:8200"
 }
 
-# The audience of what Warden signs for Vault.
-variable "vault_audience" {
+# The audience of what Warden signs for OpenBao.
+variable "openbao_audience" {
   type    = string
-  default = "vault"
+  default = "openbao"
 }
 
-variable "vault_token" {
+variable "openbao_token" {
   type      = string
   sensitive = true
   default   = "root"

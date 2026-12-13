@@ -41,32 +41,33 @@ resource "warden_entity" "agent" {
 }
 
 # ---------------------------------------------------------------------------
-# 2. Tokens of a bot, whose own token stays in Vault
+# 2. Tokens of a bot, whose own token stays in OpenBao
 # ---------------------------------------------------------------------------
 
-resource "warden_credential_source" "vault" {
-  name = "vault"
+# The hvault type serves OpenBao as well as Vault.
+resource "warden_credential_source" "openbao" {
+  name = "openbao"
   type = "hvault"
   config = {
-    vault_address   = var.vault_address
-    tls_skip_verify = "true" # a local Vault, over http
+    vault_address   = var.openbao_address
+    tls_skip_verify = "true" # a local OpenBao, over http
     auth_method     = "oidc_federation"
     jwt_mount       = vault_jwt_auth_backend.warden.path
     jwt_role        = vault_jwt_auth_backend_role.warden.role_name
-    audience        = var.vault_audience
+    audience        = var.openbao_audience
   }
 }
 
 # Each agent's bot token is at a path of its own, which names the agent's entity
-# as Warden names it to Vault. Vault lets each agent read its own path only.
+# as Warden names it to OpenBao. OpenBao lets each agent read its own path only.
 resource "warden_credential_spec" "bot_token" {
   name   = "gitlab-bot-token"
-  source = warden_credential_source.vault.name
+  source = warden_credential_source.openbao.name
   config = {
     mint_method          = "kv2_read"
     kv2_mount            = "secret"
     secret_path          = "agents/wfe:root:{{agent.entity_id}}/gitlab-bot"
-    subject_token_source = "warden_entity" # Warden signs for the agent's entity (vault.tf)
+    subject_token_source = "warden_entity" # Warden signs for the agent's entity (openbao.tf)
   }
 }
 

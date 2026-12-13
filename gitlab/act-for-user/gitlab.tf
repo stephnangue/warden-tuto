@@ -89,7 +89,7 @@ resource "gitlab_application" "people" {
 }
 
 # ---------------------------------------------------------------------------
-# 3. The bot, whose token Warden reads from Vault
+# 3. The bot, whose token Warden reads from OpenBao
 # ---------------------------------------------------------------------------
 
 resource "gitlab_user" "bot" {
@@ -119,7 +119,7 @@ resource "gitlab_personal_access_token" "bot" {
   }
 }
 
-# dev-agent's copy, at its own path (vault.tf).
+# dev-agent's copy, at its own path (openbao.tf).
 resource "vault_kv_secret_v2" "bot" {
   mount     = "secret"
   name      = "agents/${local.agent_subject}/gitlab-bot"
