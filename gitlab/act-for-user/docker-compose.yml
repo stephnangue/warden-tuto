@@ -1,15 +1,15 @@
 name: gitlab-act-for-user
 
-# GitLab and Vault for the tutorial. Warden runs on your machine, and so does
-# Terraform: both reach GitLab at https://localhost:8929 and Vault at
+# GitLab and OpenBao for the tutorial. Warden runs on your machine, and so does
+# Terraform: both reach GitLab at https://localhost:8929 and OpenBao at
 # http://localhost:8200.
 #
 #   docker compose up -d --wait     # GitLab needs 3 to 5 minutes, and 4 GB of memory
 #   terraform apply
 #
-# Demo posture: a CA made here, a dev-mode Vault whose root token is "root", and
-# GitLab tokens written to ./secrets. None of it is how you would run it in
-# production. `docker compose down -v` deletes everything GitLab and Vault hold.
+# Demo posture: a CA made here, a dev-mode OpenBao whose root token is "root",
+# and GitLab tokens written to ./secrets. None of it is how you would run it in
+# production. `docker compose down -v` deletes everything GitLab and OpenBao hold.
 
 services:
   # A CA, and GitLab's certificate signed by it, made once into ./ca. Warden
@@ -81,16 +81,14 @@ services:
       timeout: 10s
       retries: 40
 
-  # Holds the bot's token, which gitlab.tf writes to secret/gitlab/bot.
-  vault:
-    image: hashicorp/vault:${VAULT_VERSION:-2.2.2}
+  # Holds the bot's token, which gitlab.tf writes under secret/agents/.
+  openbao:
+    image: openbao/openbao:${OPENBAO_VERSION:-2.7.3}
     command: server -dev -dev-root-token-id=root -dev-listen-address=0.0.0.0:8200
-    cap_add:
-      - IPC_LOCK
     ports:
       - '8200:8200'
     healthcheck:
-      test: ['CMD', 'vault', 'status', '-address=http://127.0.0.1:8200']
+      test: ['CMD', 'bao', 'status', '-address=http://127.0.0.1:8200']
       interval: 3s
       timeout: 2s
       retries: 30

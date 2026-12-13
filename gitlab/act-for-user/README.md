@@ -6,7 +6,8 @@ the person: Warden creates a token of theirs for each request, as small as the w
 when their sign-in ends. Nobody tells Claude how to reach GitLab either: it asks Warden which roles
 it has and how to use them.
 
-Terraform sets up both sides, GitLab and Warden. GitLab and Vault run in Docker.
+Terraform sets up both sides, GitLab and Warden. GitLab and [OpenBao](https://openbao.org/) run in
+Docker.
 
 | You ask Claude to | Signed in | What happens | Who decides |
 |---|---|---|---|
@@ -48,9 +49,9 @@ the person's own:
 | `gitlab-as-user-visible` | a personal access token | yes |
 
 When nobody is signed in, Claude can still read pipelines as the bot `ci-bot`. The bot's token is in
-Vault, at a path named after the agent, and Warden holds no Vault credential: it signs a statement
-naming the agent, which Vault checks with Warden's public keys. Any agent may log in to Vault this
-way, but each one reads only the path named after it.
+OpenBao, at a path named after the agent, and Warden holds no OpenBao credential: it signs a
+statement naming the agent, which OpenBao checks with Warden's public keys. Any agent may log in to
+OpenBao this way, but each one reads only the path named after it.
 
 ## Prerequisites
 
@@ -72,7 +73,7 @@ git clone https://github.com/stephnangue/warden-tuto.git
 cd warden-tuto/gitlab/act-for-user
 ```
 
-## Step 1: start GitLab and Vault
+## Step 1: start GitLab and OpenBao
 
 In a **first terminal**:
 
@@ -86,7 +87,7 @@ returns once GitLab answers. Meanwhile, [`docker-compose.yml`](./docker-compose.
 - creates a certificate authority, and GitLab's certificate, in `ca/`;
 - starts GitLab at https://localhost:8929. When it starts, [`bootstrap.rb`](./bootstrap.rb) creates
   two tokens for `root` and writes them to `secrets/`: one for Terraform, one for Warden;
-- starts Vault in dev mode at http://localhost:8200, with the root token `root`.
+- starts OpenBao in dev mode at http://localhost:8200, with the root token `root`.
 
 ## Step 2: start Warden
 
@@ -99,7 +100,7 @@ warden server -dev -dev-listen-address=127.0.0.1:8600
 Dev mode keeps everything in memory, and lets anyone who can reach it sign in as an administrator.
 It listens on your machine only.
 
-## Step 3: set up GitLab, Vault and Warden
+## Step 3: set up GitLab, OpenBao and Warden
 
 Back in the **first terminal**:
 
@@ -120,7 +121,7 @@ expected.
 | File | What it sets up |
 |---|---|
 | [`gitlab.tf`](./gitlab.tf) | the group `team` and its project, with a pipeline; alice, who is in `team`; bob, who works on the project but is not in `team`; the bot `ci-bot`; the OAuth application people sign in with |
-| [`vault.tf`](./vault.tf) | Warden's signature, and Vault's trust in it: one role for every agent, and a policy that lets each agent read only the secrets under its own name. `dev-agent`'s bot token is at `secret/agents/wfe:root:<its entity ID>/gitlab-bot` |
+| [`openbao.tf`](./openbao.tf) | Warden's signature, and OpenBao's trust in it: one role for every agent, and a policy that lets each agent read only the secrets under its own name. `dev-agent`'s bot token is at `secret/agents/wfe:root:<its entity ID>/gitlab-bot`. OpenBao speaks Vault's API, so Terraform's `hashicorp/vault` provider sets it up |
 | [`warden.tf`](./warden.tf) | the agent `dev-agent`; the people, who sign in with GitLab; the roles, and their policies |
 
 Keep this terminal: it plays the person who uses Claude.
@@ -169,7 +170,7 @@ curl -s -H "Authorization: Bearer $JWT" \
   "$WARDEN_ADDR/v1/gitlab/role/gitlab-ci-reader/gateway/api/v4/projects/team%2Fproject/pipelines?per_page=1" | jq .
 ```
 
-The pipeline is `pending`: no runner takes its job. Warden fetched the bot's token from Vault,
+The pipeline is `pending`: no runner takes its job. Warden fetched the bot's token from OpenBao,
 created a fine-grained token of the bot with it, and called GitLab with that one.
 
 **2. "File an issue in team/project: the test job is stuck in pending."**
@@ -305,10 +306,10 @@ Warden revoked it when alice's ID token expired.
   from the same GitLab it creates tokens in.
 - **Discovery** needed no setup. `list_roles` shows Claude the roles it holds, and their
   descriptions say which ones need a person.
-- **The bot's token stays in Vault**, and Warden reaches Vault with no credential of its own. One
-  Vault role serves every agent: the spec's path names the agent (`{{agent.entity_id}}`), and
-  Vault's policy, templated on the subject it verified, lets each agent read only its own path. If
-  a spec named another agent's path, Vault would refuse it.
+- **The bot's token stays in OpenBao**, and Warden reaches OpenBao with no credential of its own.
+  One OpenBao role serves every agent: the spec's path names the agent (`{{agent.entity_id}}`), and
+  OpenBao's policy, templated on the subject it verified, lets each agent read only its own path. If
+  a spec named another agent's path, OpenBao would refuse it. The same works with HashiCorp Vault.
 
 **These are guardrails for a demo, not isolation.** Claude runs as you, on your machine, and
 `user-token.py` gives it the ID token of whoever signed in. The settings in `workspace/` keep it
@@ -364,7 +365,8 @@ curl -s -i -H "Authorization: Bearer $JWT" \
   `rotation_period` (a week here).
 - **The agent's identity** comes from your platform, instead of `agent-jwt.sh`.
 - **Warden's signing key** goes in a KMS, with a
-  [signer](https://wardengateway.com/federation/oidc-issuer/), and Vault reaches Warden over HTTPS.
+  [signer](https://wardengateway.com/federation/oidc-issuer/), and OpenBao reaches Warden over
+  HTTPS.
 
 ## Clean up
 
