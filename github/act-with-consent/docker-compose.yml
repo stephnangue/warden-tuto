@@ -1,0 +1,59 @@
+name: github-act-with-consent
+
+# OpenBao for the tutorial, with the OAuth app engine, which keeps each
+# person's GitHub grant. Warden runs on your machine, and so does Terraform:
+# both reach OpenBao at http://127.0.0.1:8200.
+#
+#   docker compose up -d --wait
+#
+# Demo posture: a dev-mode OpenBao, in memory, whose root token is "root".
+# `docker compose down -v` deletes everything it holds, the grants included.
+
+services:
+  # The OAuth app engine is an external plugin, published as a binary: this
+  # downloads it once into ./plugins, and checks it against the checksum of
+  # its release.
+  plugin:
+    image: alpine:3.25
+    working_dir: /plugins
+    environment:
+      OAUTHAPP_VERSION: v3.4.0
+    volumes:
+      - ./plugins:/plugins
+    entrypoint: ['/bin/sh', '-euc']
+    command:
+      - |
+        [ -x oauthapp ] && exit 0
+        case "$$(uname -m)" in
+          aarch64 | arm64) arch=arm64; sum=40b189ce60ccb846e5de16fcf78377bef18b3d30b4d10e95af969e024db2a4a1 ;;
+          *) arch=amd64; sum=c91bcd33923323c8b73bca34c2f254f931109f6e67e50f69e169e04e22d556e9 ;;
+        esac
+        name=openbao-plugin-secrets-oauthapp-$$OAUTHAPP_VERSION-linux-$$arch
+        wget -q -O /tmp/$$name.tar.xz \
+          https://github.com/openbao/openbao-plugin-secrets-oauthapp/releases/download/$$OAUTHAPP_VERSION/$$name.tar.xz
+        echo "$$sum  /tmp/$$name.tar.xz" | sha256sum -c -s
+        tar -xJf /tmp/$$name.tar.xz -C /tmp
+        mv /tmp/$$name oauthapp
+        chmod 755 oauthapp
+        echo "downloaded the OAuth app engine $$OAUTHAPP_VERSION"
+
+  openbao:
+    image: openbao/openbao:${OPENBAO_VERSION:-2.7.3}
+    depends_on:
+      plugin:
+        condition: service_completed_successfully
+    # In dev mode, OpenBao registers each binary of the plugin directory, under
+    # its file name: oauthapp.
+    command: server -dev -dev-root-token-id=root -dev-listen-address=0.0.0.0:8200 -dev-plugin-dir=/openbao/plugins
+    ports:
+      - '127.0.0.1:8200:8200'
+    volumes:
+      - ./plugins:/openbao/plugins:ro
+    # OpenBao fetches Warden's public keys through the host.
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    healthcheck:
+      test: ['CMD', 'bao', 'status', '-address=http://127.0.0.1:8200']
+      interval: 3s
+      timeout: 2s
+      retries: 30

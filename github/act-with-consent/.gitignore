@@ -1,0 +1,20 @@
+# The OAuth app engine, which docker compose downloads
+plugins/
+
+# Who is signed in (sign-in.sh)
+.person
+
+# The signing keys of the agent and of the identity provider
+agent.key
+agent.pub.pem
+person.key
+person.pub.pem
+
+audit.log
+
+# Terraform
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfplan
