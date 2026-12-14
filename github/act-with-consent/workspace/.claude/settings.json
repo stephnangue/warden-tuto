@@ -1,0 +1,22 @@
+{
+  "enabledMcpjsonServers": ["warden"],
+  "permissions": {
+    "allow": [
+      "mcp__warden__list_roles",
+      "mcp__warden__read_skill"
+    ],
+    "deny": [
+      "Bash(warden:*)",
+      "Bash(terraform:*)",
+      "Bash(docker:*)",
+      "Bash(../agent-jwt.sh:*)",
+      "Bash(../sign-in.sh:*)",
+      "Bash(../enroll.py:*)",
+      "Bash(../put-github-app.sh:*)",
+      "Read(~/.warden/**)",
+      "Read(../agent.key)",
+      "Read(../person.key)",
+      "Read(../terraform.tfstate)"
+    ]
+  }
+}
