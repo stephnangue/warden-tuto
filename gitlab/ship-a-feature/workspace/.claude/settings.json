@@ -1,0 +1,32 @@
+{
+  "enabledMcpjsonServers": ["warden"],
+  "sandbox": {
+    "enabled": true,
+    "autoAllowBashIfSandboxed": true,
+    "allowUnsandboxedCommands": false,
+    "network": {
+      "allowedDomains": ["127.0.0.1:8600"],
+      "allowLocalBinding": true
+    }
+  },
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "mcp__warden__list_roles",
+      "mcp__warden__read_skill"
+    ],
+    "deny": [
+      "Bash(warden *)",
+      "Bash(terraform *)",
+      "Bash(docker *)",
+      "Bash(../agent-jwt.sh *)",
+      "Read(~/.warden/**)",
+      "Read(../agent.key)",
+      "Read(../secrets/**)",
+      "Read(../runner/**)",
+      "Read(../terraform.tfstate)",
+      "Edit(../agent.gitconfig)",
+      "Edit(../agent-settings.json)"
+    ]
+  }
+}

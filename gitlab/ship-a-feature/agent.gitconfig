@@ -1,0 +1,19 @@
+# The agent's whole git configuration: the agent's terminal points git here
+# (GIT_CONFIG_GLOBAL), and skips the system's (GIT_CONFIG_NOSYSTEM), so that
+# the agent's git uses none of your credentials.
+#
+# Stands in for the platform that runs the agent, like agent-jwt.sh.
+
+[user]
+	name = Dev agent
+	email = dev-agent@example.com
+
+# Warden takes the agent's JWT as the password of git's HTTP sign-in. The
+# helper reads $JWT each time git asks, so the JWT is never written to disk.
+[credential "http://127.0.0.1:8600"]
+	helper = "!f() { test \"$1\" = get && echo \"password=$JWT\"; }; f"
+
+# A new branch doesn't track the one it starts from: tracking would write to
+# the clone's .git/config, which Claude's sandbox doesn't let commands change.
+[branch]
+	autoSetupMerge = false
